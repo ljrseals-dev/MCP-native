@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <iterator>
 #include <string>
 #include <utility>
 
@@ -44,8 +45,9 @@ bool safe_value(std::string_view key, std::string_view value) noexcept {
         value.find("data:") != std::string_view::npos ||
         value.find("http:") != std::string_view::npos ||
         value.find("https:") != std::string_view::npos ||
-        value.find("url(") != std::string_view::npos && value.find("url(#") == std::string_view::npos) return false;
+        (value.find("url(") != std::string_view::npos && value.find("url(#") == std::string_view::npos)) return false;
     if (key == "href" && (value.empty() || value.front() != '#')) return false;
+    if (value.find("url(") != std::string_view::npos && key != "fill" && key != "stroke") return false;
     if (key == "fill" || key == "stroke") {
         const auto p = value.find("url(");
         if (p != std::string_view::npos &&
@@ -124,6 +126,7 @@ Report inspect(std::string_view s) {
 
         bool self_close = false;
         bool has_xmlns = false;
+        std::vector<std::string> seen_attributes;
         while (pos < s.size()) {
             while (pos < s.size() && std::isspace(static_cast<unsigned char>(s[pos]))) ++pos;
             if (pos >= s.size()) { r.error = "Unterminated start tag"; return r; }
@@ -135,6 +138,8 @@ Report inspect(std::string_view s) {
             while (pos < s.size() && name_char(s[pos])) ++pos;
             if (key_begin == pos) { r.error = "Malformed attribute name"; return r; }
             const std::string_view key = s.substr(key_begin, pos - key_begin);
+            if (std::find(seen_attributes.begin(), seen_attributes.end(), key) != seen_attributes.end()) { r.error = "Duplicate attribute"; return r; }
+            seen_attributes.emplace_back(key);
             if (!allowed_attribute(key) || key == "style" ||
                 (key.size() > 2 && key.substr(0, 2) == "on")) {
                 r.error = "Unsupported or active SVG attribute"; return r;
