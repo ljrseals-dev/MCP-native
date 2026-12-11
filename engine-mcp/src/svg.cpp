@@ -53,7 +53,7 @@ bool safe_value(std::string_view key, std::string_view value) noexcept {
     }
     for (char c : value) {
         if (static_cast<unsigned char>(c) < 0x20 && c != '\t' && c != '\n' && c != '\r') return false;
-        if (c == '<' || c == '>' || c == '\\') return false;
+        if (c == '<' || c == '>' || c == '&' || c == '\\') return false;
     }
     return true;
 }
