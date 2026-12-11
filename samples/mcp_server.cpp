@@ -6,6 +6,7 @@
 //   engine_mcp_server [--read-only] [--no-execute] [--tool-search] [--out DIR] [--scenes DIR]
 #include "engine/mcp/cinema_tools.hpp"
 #include "engine/mcp/stopmotion_tools.hpp"
+#include "engine/mcp/svg_tools.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -18,7 +19,8 @@ int main(int argc, char** argv) {
         "Modern Cinema scene editor. Call cinema_get_scene first, edit with cinema_set_* tools, "
         "cinema_save_scene / cinema_load_scene for persistence, then cinema_render to see the result. "
         "Edits can be reverted with cinema_undo. stopmotion_* tools build and rank stop-motion frame prompts "
-        "offline (stopmotion_space, stopmotion_search, stopmotion_frame_plan).";
+        "offline (stopmotion_space, stopmotion_search, stopmotion_frame_plan). "
+        "SVG authoring tools create, validate, edit, retrieve, and version SVG source.";
     std::string out_dir;
     std::string scenes_dir;
     for (int i = 1; i < argc; ++i) {
@@ -39,6 +41,8 @@ int main(int argc, char** argv) {
     engine::mcp::ToolRegistry registry;
     engine::mcp::register_cinema_tools(registry, session);
     engine::mcp::register_stopmotion_tools(registry);
+    engine::mcp::SvgSession svg_session;
+    engine::mcp::register_svg_tools(registry, svg_session);
     engine::mcp::Server server(registry, options);
     std::fprintf(stderr, "engine-mcp: %zu tools, write=%s execute=%s scenes=%s\n", registry.tools().size(),
                  options.allow_write ? "on" : "off", options.allow_execute ? "on" : "off",
