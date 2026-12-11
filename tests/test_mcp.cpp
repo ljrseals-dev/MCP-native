@@ -328,9 +328,9 @@ int main() {
     register_svg_tools(svg_registry, svg_session);
     Server svg_server(svg_registry, ServerOptions{});
     assert(!is_error(rpc(svg_server, call_msg(1, "cinema_create_svg",
-        R"({"document_id":"test","svg":"<svg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 16 16\\" width=\\"16\\" height=\\"16\\"><rect id=\\"tile\\" width=\\"16\\" height=\\"16\\" fill=\\"#000000\\"/></svg>"})"))));
+        R"({"document_id":"test","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><rect id=\"tile\" width=\"16\" height=\"16\" fill=\"#000000\"/></svg>"})"))));
     assert(!is_error(rpc(svg_server, call_msg(2, "cinema_validate_svg",
-        R"({"svg":"<svg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 16 16\\"><circle cx=\\"8\\" cy=\\"8\\" r=\\"4\\"/></svg>"})"))));
+        R"({"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"4\"/></svg>"})"))));
     assert(!is_error(rpc(svg_server, call_msg(3, "cinema_edit_svg",
         R"({"document_id":"test","operations":[{"selector":"#tile","attribute":"fill","value":"#ff0000"}]})"))));
     const std::string edited_svg = first_text(rpc(svg_server, call_msg(4, "cinema_get_svg_source",
@@ -341,7 +341,7 @@ int main() {
         R"({"document_id":"test"})")));
     assert(undone_svg.find("#000000") != std::string::npos);
     assert(is_error(rpc(svg_server, call_msg(7, "cinema_create_svg",
-        R"({"document_id":"hostile","svg":"<svg xmlns=\\"http://www.w3.org/2000/svg\\"><script/></svg>"})"))));
+        R"({"document_id":"hostile","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\"><script/></svg>"})"))));
 
     std::cout << "MCP_PASS\n";
     return 0;
