@@ -7,6 +7,7 @@
 #include "engine/mcp/cinema_tools.hpp"
 #include "engine/mcp/stopmotion_tools.hpp"
 #include "engine/mcp/svg_tools.hpp"
+#include "engine/mcp/svg_preview.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -43,6 +44,7 @@ int main(int argc, char** argv) {
     engine::mcp::register_stopmotion_tools(registry);
     engine::mcp::SvgSession svg_session;
     engine::mcp::register_svg_tools(registry, svg_session);
+    engine::mcp::register_svg_preview_tool(registry);
     engine::mcp::Server server(registry, options);
     std::fprintf(stderr, "engine-mcp: %zu tools, write=%s execute=%s scenes=%s\n", registry.tools().size(),
                  options.allow_write ? "on" : "off", options.allow_execute ? "on" : "off",
