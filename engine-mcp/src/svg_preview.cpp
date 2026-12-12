@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cmath>
+#include <cctype>
 #include <cstdlib>
 #include <limits>
 #include <string>
