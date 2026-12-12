@@ -11,6 +11,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cmath>
+#include <cstdlib>
 #include <limits>
 #include <string>
 #include <vector>
@@ -62,6 +64,45 @@ bool integer_arg(const Json& args, const char* key, int& out) {
     out = static_cast<int>(n);
     return true;
 }
+bool preview_geometry_safe(const svgpp2::dom::Document& document) {
+    if (!document.root()) return false;
+    bool safe = true;
+    document.root()->accept([&](svgpp2::dom::Element& element) {
+        // Transform composition and its full SVG semantics are outside this
+        // preview contract. Reject it rather than feed it to a partial renderer.
+        if (element.has("transform") || element.has("gradientTransform")) {
+            safe = false;
+            return;
+        }
+        static constexpr const char* geometry[] = {
+            "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry",
+            "width", "height", "viewBox", "points", "d", "stroke-width"
+        };
+        for (const char* key : geometry) {
+            const auto value = element.get(key);
+            if (!value) continue;
+            const char* cursor = value->data();
+            const char* const finish = cursor + value->size();
+            while (cursor < finish) {
+                const unsigned char ch = static_cast<unsigned char>(*cursor);
+                if (!(std::isdigit(ch) || *cursor == '-' || *cursor == '+' || *cursor == '.')) {
+                    ++cursor;
+                    continue;
+                }
+                char* end = nullptr;
+                const double number = std::strtod(cursor, &end);
+                if (end == cursor) { ++cursor; continue; }
+                if (!std::isfinite(number) || std::fabs(number) > 1000000.0) {
+                    safe = false;
+                    return;
+                }
+                cursor = end;
+            }
+            if (!safe) return;
+        }
+    });
+    return safe;
+}
 ToolResult render_preview(const Json& args) {
     const auto* source = string_arg(args, "svg");
     int width = 0, height = 0;
@@ -81,6 +122,9 @@ ToolResult render_preview(const Json& args) {
     try {
         const svgpp2::dom::Document document = svgpp2::dom::Document::load(*source);
         if (!document.root()) return ToolResult::error("svgpp2 could not parse the validated SVG");
+        if (!preview_geometry_safe(document)) {
+            return ToolResult::error("SVG preview rejects transforms and non-finite or out-of-range geometry");
+        }
         svgpp2::render::RasterLimits limits;
         limits.max_width = kPreviewMaxDimension;
         limits.max_height = kPreviewMaxDimension;
