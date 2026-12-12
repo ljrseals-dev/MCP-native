@@ -1,4 +1,4 @@
-add_library(engine-mcp STATIC src/json.cpp src/encode.cpp src/server.cpp src/cinema_tools.cpp src/stopmotion_tools.cpp)
+add_library(engine-mcp STATIC src/json.cpp src/encode.cpp src/server.cpp src/cinema_tools.cpp src/stopmotion_tools.cpp src/svg.cpp src/svg_tools.cpp)
 target_include_directories(engine-mcp PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>

@@ -4,7 +4,7 @@
 
 MCP-native exposes parts of the Modern Cinema engine to AI assistants and other MCP clients. It is designed to let an agent inspect a scene, make bounded edits, render visual feedback, and prepare repeatable stop-motion frame plans without tying the engine to one model provider.
 
-> **Implementation status:** The C++ MCP server, cinema toolset, and offline stop-motion prompt tools are present in this repository. SVG texture support is a documented design direction and is **not yet implemented** in the current MCP server.
+> **Implementation status:** The C++ MCP server, cinema toolset, offline stop-motion prompt tools, and a first native SVG authoring toolset are present. SVG documents can be created from source, retrieved, validated, edited by element ID or tag, replaced transactionally, and versioned with undo/redo. SVG rasterization and preview are not yet implemented.
 
 ## Contents
 
@@ -61,6 +61,23 @@ Example tool arguments:
 The tool returns an `asset_url`. It constructs the URL; it does **not** fetch the image or download it into the project. The current cinema layer schema does not yet expose a complete external-artwork import pipeline, so this URL can be used by an external compositor or image-capable client until that integration exists.
 
 A seed should be supplied when repeatability matters. A seed can make a provider request reproducible where the provider honors it; it does not guarantee identical output across provider model or service changes.
+
+## Native SVG authoring
+
+The `svg` toolset keeps SVG markup as the editable source document. The sample server currently provides:
+
+| Tool | Access | Purpose |
+|---|---|---|
+| `cinema_create_svg` | Write | Create a validated SVG document under a caller-supplied ID |
+| `cinema_get_svg_source` | Read | Retrieve the complete editable markup |
+| `cinema_set_svg_source` | Write | Replace source transactionally after validation |
+| `cinema_validate_svg` | Read | Validate source against the conservative static-SVG allowlist |
+| `cinema_edit_svg` | Write | Change an allowed attribute on an element selected by ID or tag |
+| `cinema_svg_undo` / `cinema_svg_redo` | Write | Restore retained in-memory revisions |
+
+A developer can author markup directly in an MCP request, or retrieve and revise the SVG source manually. Attribute editing includes path data (`d`), coordinates, transforms, fill, stroke, opacity, and selected gradient attributes.
+
+**Current boundaries:** documents and revision history live in server-process memory; they are not persisted to disk or scene files. The first validator accepts a restricted static SVG subset and rejects scripts, event handlers, stylesheets, DTD/entity declarations, comments, processing instructions, and external references. It is not a complete standards-compliant XML/SVG parser. SVG preview and rasterization are not included in this first authoring increment.
 
 ## Stop-motion texture workflow
 
