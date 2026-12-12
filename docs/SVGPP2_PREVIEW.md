@@ -24,6 +24,7 @@ through svgpp2's software backend, and returns a PNG image content block.
 - Width and height are each limited to 2048 pixels.
 - Total output is limited to 1,048,576 pixels (4 MiB RGBA working buffer).
 - External references and active content remain rejected by the existing validator.
+- Transform attributes are rejected by the preview gate; geometry numeric values must be finite and no greater than 1,000,000 in magnitude.
 - No file writes, network access, dynamic library loading, or scene serialization changes.
 
 ## Coverage caveat
