@@ -3,6 +3,7 @@
 #include "engine/mcp/json.hpp"
 #include "engine/mcp/server.hpp"
 #include "engine/mcp/svg_tools.hpp"
+#include "engine/mcp/svg_preview.hpp"
 
 #include <cassert>
 #include <cstdint>
@@ -342,6 +343,21 @@ int main() {
     assert(undone_svg.find("#000000") != std::string::npos);
     assert(is_error(rpc(svg_server, call_msg(7, "cinema_create_svg",
         R"({"document_id":"hostile","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\"><script/></svg>"})"))));
+
+    // --- svgpp2 raster preview ------------------------------------------------
+    ToolRegistry preview_registry;
+    register_svg_preview_tool(preview_registry);
+    Server preview_server(preview_registry, ServerOptions{});
+    const Json preview = rpc(preview_server, call_msg(1, "cinema_rasterize_svg",
+        R"({"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><rect width=\"16\" height=\"16\" fill=\"#336699\"/></svg>","width":16,"height":16})"));
+    assert(!is_error(preview));
+    assert(result_of(preview).find("content")->size() == 2);
+    assert(result_of(preview).find("content")->items()[1].find("mimeType")->as_string() == "image/png");
+    assert(result_of(preview).find("content")->items()[1].find("text")->as_string().find("\"renderer\":\"svgpp2 v1.2\"") != std::string::npos);
+
+    const Json rejected_transform = rpc(preview_server, call_msg(2, "cinema_rasterize_svg",
+        R"({"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><g transform=\"translate(1 1)\"><rect width=\"4\" height=\"4\"/></g></svg>","width":16,"height":16})"));
+    assert(is_error(rejected_transform)); // unsupported transforms fail closed
 
     std::cout << "MCP_PASS\n";
     return 0;

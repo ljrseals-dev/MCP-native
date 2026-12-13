@@ -121,8 +121,18 @@ ToolResult render_preview(const Json& args) {
     if (!report.valid) return ToolResult::error("SVG rejected by MCP validation: " + report.error);
 
     try {
-        const svgpp2::dom::Document document = svgpp2::dom::Document::load(*source);
-        if (!document.root()) return ToolResult::error("svgpp2 could not parse the validated SVG");
+        // Document::load() intentionally hides parser diagnostics. Use the
+        // lower-level API so a parser rejection remains distinguishable from
+        // an empty document and cannot silently become a blank preview.
+        const svgpp2::parser::XmlParseResult parsed = svgpp2::parser::parse_xml(*source);
+        if (!parsed.ok()) {
+            return ToolResult::error("svgpp2 XML parse failed: " +
+                (parsed.error.empty() ? std::string("missing root element") : parsed.error));
+        }
+        const svgpp2::dom::Document document(parsed.root);
+        if (!document.root() || document.root()->tag() != "svg") {
+            return ToolResult::error("svgpp2 XML parser did not produce an SVG root");
+        }
         if (!preview_geometry_safe(document)) {
             return ToolResult::error("SVG preview rejects transforms and non-finite or out-of-range geometry");
         }
