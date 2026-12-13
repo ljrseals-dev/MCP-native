@@ -353,7 +353,7 @@ int main() {
     assert(!is_error(preview));
     assert(result_of(preview).find("content")->size() == 2);
     assert(result_of(preview).find("content")->items()[1].find("mimeType")->as_string() == "image/png");
-    assert(first_text(preview).find("\"renderer\":\"svgpp2 v1.2\"") != std::string::npos);
+    assert(result_of(preview).find("content")->items()[1].find("text")->as_string().find("\"renderer\":\"svgpp2 v1.2\"") != std::string::npos);
 
     const Json rejected_transform = rpc(preview_server, call_msg(2, "cinema_rasterize_svg",
         R"({"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><g transform=\"translate(1 1)\"><rect width=\"4\" height=\"4\"/></g></svg>","width":16,"height":16})"));
